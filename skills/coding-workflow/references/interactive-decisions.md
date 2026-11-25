@@ -1,12 +1,13 @@
 # Native interactive decisions
 
-Use Codex's native structured question/selection UI for clarification, workflow choices, and approvals whenever an available tool supports the intended purpose in the current client mode. Prefer concise action-specific buttons over asking the user to type “yes.” Use the user's language and retain free-text input when the UI provides it.
+Use Codex's native structured selection UI when it can collect the answer needed by the workflow. Use concise action-specific options in the user's language and retain free-text input when the UI provides it.
 
 ## Choose the available control
 
-- Inspect the actual tool descriptions, schemas, and mode restrictions. In clients that expose `request_user_input_async` for approvals and preferences, use it for execution-phase questions. Use `request_user_input` only where it is available and permitted for that purpose; a planning-only or preferences-only tool must not be used for execution permission.
+- For a required decision, use a native control that waits for the answer when the current mode and tool rules permit that use. For example, use blocking `request_user_input` for permitted clarification in Plan mode. Follow the actual tool descriptions and mode restrictions, especially for approvals.
+- Use `request_user_input_async` only when its rules allow the question, useful work independent of the answer can continue, and no unresolved approval would be bypassed. The tool returns immediately, and Codex can remove an unanswered card when the turn ends. When the only remaining step is to get an answer and no permitted blocking control is available, ask directly in the final chat message.
 - With usable Spec Kit, planning runs through its installed procedure in a writable mode. Require native Codex Plan mode only on the path without usable Spec Kit. For native plan acceptance, prefer the client's plan approval control when offered. A skill or submitted answer cannot toggle modes; wait for the actual transition before mutations.
-- If no appropriate native control is available, briefly explain that limitation and ask the same focused question in chat. Do not emulate approval with Markdown buttons, a custom web page, terminal prompts, or an invented tool. An unavailable UI does not grant approval.
+- For a chat fallback, put the complete question, all options, and any reviewable context in the final message. Accept a clear written reply. Use ordinary chat text for this fallback.
 
 ## Present a concrete decision
 
@@ -23,6 +24,6 @@ Use Codex's native structured question/selection UI for clarification, workflow 
 ## Await the submitted answer
 
 - Only an explicitly submitted option or a clear user-authored answer counts. A tool acknowledgment that the question was displayed, a preselected option, elapsed time, cancellation, an empty result, or a timeout is not approval.
-- With asynchronous input, keep the question pending and continue only work independent of its answer. Stop before every action that depends on the missing choice or approval. When needed, end the turn with the question still pending rather than assuming an answer.
+- While an asynchronous question is pending, continue only work independent of the answer. If the turn must end before the answer arrives, put the full unanswered question and options in the final message. If the user reports that the card disappeared, restate the question in chat without reopening the same asynchronous card. Wait for the answer before taking dependent actions.
 - Match a delayed answer to its original question and task artifact. Reuse it if still valid; if the proposed action or scope materially changed, explain the change and obtain a new decision.
-- Ordinary user free text remains valid. The UI removes the need to type “yes”; it does not reject a clear written approval or override the host's rules.
+- A clear written approval remains valid within the host's rules.
