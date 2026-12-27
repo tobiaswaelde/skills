@@ -1,0 +1,9 @@
+{
+  "name": "personal-skills",
+  "version": "1.7.0",
+  "description": "Personal skills for coding standards, project delivery, feature verification, and release preparation.",
+  "author": {
+    "name": "Tobias Wälde"
+  },
+  "repository": "https://github.com/tobiaswaelde/skills"
+}

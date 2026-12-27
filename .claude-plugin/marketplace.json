@@ -1,0 +1,15 @@
+{
+  "name": "tobiaswaelde",
+  "description": "Personal coding workflow skills by Tobias Wälde.",
+  "owner": {
+    "name": "Tobias Wälde"
+  },
+  "plugins": [
+    {
+      "name": "personal-skills",
+      "source": "./",
+      "description": "Personal skills for coding standards, project delivery, feature verification, and release preparation.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# Personal Codex skills
+# Personal Codex and Claude skills
 
-Personal marketplace `tobiaswaelde`, plugin `personal-skills`.
+Personal marketplace `tobiaswaelde`, plugin `personal-skills`. The same `skills/` directory serves Codex and Claude; only the manifests differ.
 
 ## Set up a new computer
 
@@ -15,7 +15,27 @@ codex plugin add personal-skills@tobiaswaelde
 
 The repository is public; installation over HTTPS does not require a GitHub SSH key. GitHub authentication is still needed to push changes and work with issues or pull requests.
 
-## Use the coding workflow by default
+## Install in Claude Code
+
+```sh
+claude plugin marketplace add tobiaswaelde/skills
+claude plugin install personal-skills@tobiaswaelde
+```
+
+Invoke a skill with its plugin prefix, for example `/personal-skills:coding-workflow`. Where this README shows `$coding-workflow`, that is the Codex form.
+
+For a claude.ai account, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, enter `tobiaswaelde/skills`, and enable **Sync automatically**. A manually uploaded copy does not follow this repository; remove it when switching to the marketplace.
+
+To make the coding workflow the default, add this to `~/.claude/CLAUDE.md` on each device, preserving existing instructions:
+
+```markdown
+- Use the `personal-skills:coding-workflow` skill by default for coding project tasks in every project, regardless of repository host or issue tracker, unless I explicitly request a different workflow.
+- Prefer `AskUserQuestion` for clarifications and approvals when it is available. Offer concise action-specific choices and wait for a submitted answer before dependent work.
+```
+
+The [client differences](skills/coding-workflow/references/client-differences.md) reference maps Plan mode, question tools, and paths between both clients. The [setup guide](docs/setup.md) covers Codex only.
+
+## Use the coding workflow by default in Codex
 
 Automatic invocation is enabled for `coding-workflow`. To make it the default across projects on each device, add these instructions to that device’s `~/.codex/AGENTS.md`, preserving existing instructions:
 
@@ -28,7 +48,7 @@ The plugin synchronizes the skill; global `AGENTS.md` settings are configured se
 
 Workflow and guideline decisions use the bundled [native interactive decision policy](skills/coding-workflow/references/interactive-decisions.md), including implementation/worktree selection and feature-PR merge approval. Actual UI availability depends on the client and tools exposed in the current mode; unavailable controls fall back to a focused chat question without bypassing approval.
 
-The workflow recognizes a suitable active task worktree, including one already created by Codex, and reuses it without asking for the location again. In prepared projects, the [Spec Kit integration](skills/coding-workflow/references/spec-kit-integration.md) starts with `speckit-plan` in a writable mode, establishing a missing specification first when required. Codex Plan mode is required only without usable Spec Kit; installation or migration is separate scope.
+The workflow recognizes a suitable active task worktree, including one already created by Codex or Claude Code, and reuses it without asking for the location again. In prepared projects, the [Spec Kit integration](skills/coding-workflow/references/spec-kit-integration.md) starts with `speckit-plan` in a writable mode, establishing a missing specification first when required. Native Plan mode (Codex Plan mode or Claude Code plan mode) is required only without usable Spec Kit; installation or migration is separate scope.
 
 With Spec Kit, clarify open questions after planning and let the user choose between refining the plan and generating tasks. After task generation, ask whether to create the issue and its linked branch. Without Spec Kit, ask before generating tasks and again before creating the issue. After the separate planning commit, ask to start implementation. Commit each completed task separately after validation. If Changesets is configured, add one feature changeset at the end with Spec Kit, or one per task without it. Create a PR after implementation; with Spec Kit, open it as a draft if work remains. Ask about merging after green CI once the PR is ready for review. Existing plans, artifacts, and valid approvals are reused rather than restarting the sequence.
 
@@ -38,18 +58,25 @@ Larger features are split into small, ordered implementation tasks with acceptan
 
 Edit the source checkout, never the installed cache. Ask `$skill-creator` to create new skills under this repository’s `skills/` directory. Each skill needs its own folder and `SKILL.md`.
 
-After validating changes, increment the version in `plugin.json`, commit, and push to `main`. Update each device:
+After validating changes, increment the version in both `plugin.json` (Codex) and `.claude-plugin/plugin.json` (Claude), keeping them identical. Commit and push to `main`. Update each device:
 
 ```sh
 codex plugin marketplace upgrade tobiaswaelde
 codex plugin add personal-skills@tobiaswaelde
 ```
 
-Start a new Codex chat after installation or updates; restart the app if changes do not appear. No background services or automatic commits are configured.
+For Claude Code:
+
+```sh
+claude plugin marketplace update tobiaswaelde
+claude plugin update personal-skills@tobiaswaelde
+```
+
+Start a new Codex chat or Claude session after installation or updates; restart the app if changes do not appear. No background services or automatic commits are configured.
 
 ## Personal skills
 
-- `coding-workflow`: general coding delivery workflow, independent of repository host and issue tracker. Read bundled guidelines and project standards, run `speckit-plan` with Spec Kit, clarify open questions, and offer to refine the plan or run `speckit-tasks`. Then ask before creating the issue and its linked branch. Otherwise use Codex Plan mode and ask before task generation and issue creation. Commit planning files, then ask before implementation. Commit each task separately after validation. If Changesets is configured, add one changeset after all Spec Kit tasks or one per task without Spec Kit. Create the PR, using a draft for unfinished Spec Kit work, and ask about merging after successful CI once the PR is ready. Reuse suitable task worktrees and valid approvals. Changesets release PRs stay manual; projects without hosted tracking/review agree on local delivery. Invoke with `$coding-workflow`.
+- `coding-workflow`: general coding delivery workflow, independent of repository host and issue tracker. Read bundled guidelines and project standards, run `speckit-plan` with Spec Kit, clarify open questions, and offer to refine the plan or run `speckit-tasks`. Then ask before creating the issue and its linked branch. Otherwise use native Plan mode and ask before task generation and issue creation. Commit planning files, then ask before implementation. Commit each task separately after validation. If Changesets is configured, add one changeset after all Spec Kit tasks or one per task without Spec Kit. Create the PR, using a draft for unfinished Spec Kit work, and ask about merging after successful CI once the PR is ready. Reuse suitable task worktrees and valid approvals. Changesets release PRs stay manual; projects without hosted tracking/review agree on local delivery. Invoke with `$coding-workflow`.
 - `coding-guidelines`: audit existing standards and fill agreed gaps, or establish consistent guidelines in new projects. Includes self-contained CRM tenant-web/Crateview registry-ui baselines for linting, formatting, and exact Vue block/attribute ordering. JSDoc/TSDoc coverage follows the user's preference: all hand-written functions, composables, and exported types. Preserve intentional project conventions; agree on conflicting migrations first. Invoke with `$coding-guidelines`.
 - `vue-feature-check`: verify changed Vue/Nuxt behavior, interaction states, accessibility, responsive layout, and supported locales. Distinguish mocked component checks from browser/backend evidence. Invoke with `$vue-feature-check`.
 - `api-contract-check`: compare runtime validation/serialization, DTOs/schemas, OpenAPI, and consuming clients; verify relevant authorization and tenant/resource isolation. Invoke with `$api-contract-check`.
